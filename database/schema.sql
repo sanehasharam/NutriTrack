@@ -95,6 +95,38 @@ FROM (
     UNION ALL SELECT 'Coconut water', 'Beverages', 19.00, 0.72, 3.71, 0.20, 240.00, NULL, 240.00
     UNION ALL SELECT 'Lassi, sweet', 'Beverages', 75.00, 2.50, 12.00, 1.50, 245.00, NULL, 245.00
     UNION ALL SELECT 'Sugarcane juice', 'Beverages', 40.00, 0.10, 9.80, 0.20, 240.00, NULL, 240.00
+    UNION ALL SELECT 'Oats, dry', 'Grains', 389.00, 16.90, 66.30, 6.90, NULL, NULL, 40.00
+    UNION ALL SELECT 'Sambar, cooked', 'Vegetables', 80.00, 3.50, 13.00, 2.00, 240.00, NULL, 240.00
+    UNION ALL SELECT 'Besan chilla', 'Grains', 165.00, 8.50, 21.00, 5.50, NULL, NULL, 120.00
+    UNION ALL SELECT 'Dalia, cooked', 'Grains', 83.00, 3.10, 18.70, 0.20, 200.00, NULL, 200.00
+    UNION ALL SELECT 'Sprouts, mixed', 'Vegetables', 100.00, 7.00, 16.00, 1.00, 100.00, NULL, 100.00
+    UNION ALL SELECT 'Whole wheat toast', 'Grains', 265.00, 9.00, 49.00, 3.20, NULL, 30.00, 30.00
+    UNION ALL SELECT 'Mixed vegetable sabzi', 'Vegetables', 85.00, 2.40, 11.00, 3.50, 200.00, NULL, 200.00
+    UNION ALL SELECT 'Aloo gobi sabzi', 'Vegetables', 90.00, 3.00, 14.00, 2.50, 200.00, NULL, 200.00
+    UNION ALL SELECT 'Vegetable khichdi', 'Grains', 120.00, 4.00, 20.00, 2.50, 200.00, NULL, 200.00
+    UNION ALL SELECT 'Vegetable pulao', 'Grains', 155.00, 4.00, 27.00, 3.50, 200.00, NULL, 200.00
+    UNION ALL SELECT 'Soy milk, unsweetened', 'Beverages', 33.00, 3.30, 1.80, 1.80, 243.00, NULL, 243.00
+    UNION ALL SELECT 'Tofu', 'Vegetables', 76.00, 8.10, 1.90, 4.80, NULL, NULL, 100.00
+    UNION ALL SELECT 'Oats + Milk', 'Dairy', 143.00, 6.59, 20.18, 4.16, NULL, NULL, 300.00
+    UNION ALL SELECT 'Idli + Sambar', 'Grains', 69.00, 2.75, 12.50, 1.20, NULL, NULL, 240.00
+    UNION ALL SELECT 'Dalia + Milk', 'Dairy', 74.20, 3.12, 13.14, 1.42, NULL, NULL, 300.00
+    UNION ALL SELECT 'Sprouts + Toast', 'Vegetables', 157.75, 7.70, 27.55, 1.77, NULL, NULL, 180.00
+    UNION ALL SELECT 'Dal Chawal', 'Grains', 125.00, 4.75, 24.19, 0.34, NULL, NULL, 300.00
+    UNION ALL SELECT 'Roti + Sabzi', 'Grains', 191.00, 5.70, 28.50, 5.50, NULL, NULL, 250.00
+    UNION ALL SELECT 'Rajma Rice', 'Grains', 128.50, 5.68, 25.49, 0.39, NULL, NULL, 300.00
+    UNION ALL SELECT 'Chole + Roti', 'Grains', 230.50, 8.93, 36.71, 5.05, NULL, NULL, 300.00
+    UNION ALL SELECT 'Dal + Brown Rice', 'Grains', 121.50, 4.77, 22.89, 0.69, NULL, NULL, 300.00
+    UNION ALL SELECT 'Aloo Gobi + Roti', 'Grains', 193.50, 6.00, 30.00, 5.00, NULL, NULL, 300.00
+    UNION ALL SELECT 'Chole Rice', 'Grains', 147.00, 5.78, 27.80, 1.44, NULL, NULL, 300.00
+    UNION ALL SELECT 'Roti + Paneer', 'Dairy', 281.00, 13.65, 23.60, 14.15, NULL, NULL, 250.00
+    UNION ALL SELECT 'Roti + Curd', 'Dairy', 179.00, 6.24, 25.33, 5.38, NULL, NULL, 250.00
+    UNION ALL SELECT 'Pulao + Curd', 'Dairy', 108.00, 3.74, 15.83, 3.38, NULL, NULL, 300.00
+    UNION ALL SELECT 'Oats + Soy Milk', 'Beverages', 122.00, 6.70, 17.93, 3.08, NULL, NULL, 300.00
+    UNION ALL SELECT 'Roti + Tofu', 'Vegetables', 186.50, 8.55, 23.95, 6.15, NULL, NULL, 250.00
+    UNION ALL SELECT 'Pulao + Sabzi', 'Vegetables', 120.00, 3.20, 19.00, 3.50, NULL, NULL, 300.00
+    UNION ALL SELECT 'Egg + Toast', 'Protein', 210.00, 10.79, 25.06, 6.91, NULL, NULL, 180.00
+    UNION ALL SELECT 'Chicken + Rice', 'Protein', 147.50, 16.86, 14.09, 1.93, NULL, NULL, 300.00
+    UNION ALL SELECT 'Fish + Roti', 'Protein', 223.50, 15.50, 23.00, 6.75, NULL, NULL, 250.00
 ) AS seed
 LEFT JOIN foods AS existing ON existing.name = seed.name
 WHERE existing.id IS NULL;
@@ -147,4 +179,45 @@ CREATE TABLE IF NOT EXISTS consumption_logs (
     CONSTRAINT fk_logs_report_import FOREIGN KEY (report_import_id) REFERENCES report_imports(id),
     INDEX idx_logs_user_date (user_id, consumed_at),
     INDEX idx_logs_report_import (report_import_id)
+);
+
+CREATE TABLE IF NOT EXISTS weekly_diet_plans (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL UNIQUE,
+    week_start_date DATE NOT NULL,
+    profile_signature CHAR(64) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_weekly_diet_plans_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS weekly_diet_meals (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    plan_id BIGINT NOT NULL,
+    meal_date DATE NOT NULL,
+    meal_category ENUM('BREAKFAST', 'LUNCH', 'DINNER', 'SNACKS') NOT NULL,
+    completed BOOLEAN NOT NULL DEFAULT FALSE,
+    CONSTRAINT fk_weekly_diet_meals_plan FOREIGN KEY (plan_id) REFERENCES weekly_diet_plans(id) ON DELETE CASCADE,
+    UNIQUE KEY uq_weekly_diet_meal (plan_id, meal_date, meal_category),
+    INDEX idx_weekly_diet_meals_date (plan_id, meal_date)
+);
+
+CREATE TABLE IF NOT EXISTS weekly_diet_items (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    meal_id BIGINT NOT NULL,
+    food_id BIGINT NOT NULL,
+    quantity_grams DECIMAL(10, 2) NOT NULL,
+    CONSTRAINT fk_weekly_diet_items_meal FOREIGN KEY (meal_id) REFERENCES weekly_diet_meals(id) ON DELETE CASCADE,
+    CONSTRAINT fk_weekly_diet_items_food FOREIGN KEY (food_id) REFERENCES foods(id),
+    INDEX idx_weekly_diet_items_meal (meal_id)
+);
+
+CREATE TABLE IF NOT EXISTS weekly_diet_meal_logs (
+    meal_id BIGINT NOT NULL,
+    consumption_id BIGINT NOT NULL,
+    PRIMARY KEY (meal_id, consumption_id),
+    UNIQUE KEY uq_weekly_diet_meal_log_consumption (consumption_id),
+    CONSTRAINT fk_weekly_diet_meal_logs_meal
+        FOREIGN KEY (meal_id) REFERENCES weekly_diet_meals(id) ON DELETE CASCADE,
+    CONSTRAINT fk_weekly_diet_meal_logs_consumption
+        FOREIGN KEY (consumption_id) REFERENCES consumption_logs(id) ON DELETE CASCADE
 );

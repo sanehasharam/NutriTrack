@@ -8,6 +8,8 @@ import com.nutritrack.model.ActivityLevel;
 import com.nutritrack.model.AnalyticsReport;
 import com.nutritrack.model.BiologicalSex;
 import com.nutritrack.model.DailyAnalytics;
+import com.nutritrack.model.DietPlanItem;
+import com.nutritrack.model.DietPlanMeal;
 import com.nutritrack.model.DietaryPreference;
 import com.nutritrack.model.Food;
 import com.nutritrack.model.FoodCategory;
@@ -27,6 +29,7 @@ import com.nutritrack.service.NutritionAlertService;
 import com.nutritrack.service.NutritionService;
 import com.nutritrack.service.ReportImportService;
 import com.nutritrack.service.UserService;
+import com.nutritrack.service.WeeklyDietPlanService;
 import com.nutritrack.util.CsvExporter;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -62,6 +65,7 @@ public final class WebServer {
     private final ReportImportService reportImports;
     private final HealthProfileService healthProfiles;
     private final AnalyticsService analytics;
+    private final WeeklyDietPlanService dietPlans;
     private final NutritionAlertService nutritionAlerts = new NutritionAlertService();
     private final int port;
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
@@ -70,13 +74,14 @@ public final class WebServer {
 
     public WebServer(UserService users, FoodService foods, NutritionService nutrition,
                      ReportImportService reportImports, HealthProfileService healthProfiles,
-                     AnalyticsService analytics, int port) {
+                     AnalyticsService analytics, WeeklyDietPlanService dietPlans, int port) {
         this.users = users;
         this.foods = foods;
         this.nutrition = nutrition;
         this.reportImports = reportImports;
         this.healthProfiles = healthProfiles;
         this.analytics = analytics;
+        this.dietPlans = dietPlans;
         this.port = port;
     }
 
@@ -188,6 +193,22 @@ public final class WebServer {
             sendJson(exchange, 200, healthProfiles.analysis(user.id()).orElseThrow());
         } else if (path.equals("/api/health-analysis") && method.equals("GET")) {
             sendJson(exchange, 200, healthProfiles.analysis(user.id()).orElse(null));
+        } else if (path.equals("/api/diet-plan") && method.equals("GET")) {
+            sendJson(exchange, 200, dietPlanView(user, false));
+        } else if (path.equals("/api/diet-plan") && method.equals("POST")) {
+            sendJson(exchange, 200, dietPlanView(user, true));
+        } else if (path.matches("/api/diet-plan/meals/\\d+") && method.equals("PUT")) {
+            JsonNode body = readJson(exchange);
+            JsonNode completed = body.get("completed");
+            if (completed == null || !completed.isBoolean()) {
+                throw new IllegalArgumentException("Meal completion must be true or false.");
+            }
+            long mealId = Long.parseLong(path.substring("/api/diet-plan/meals/".length()));
+            if (!dietPlans.setCompleted(user.id(), mealId, completed.booleanValue())) {
+                sendJson(exchange, 404, Map.of("error", "Planned meal not found."));
+            } else {
+                sendJson(exchange, 200, Map.of("completed", completed.booleanValue()));
+            }
         } else if (path.equals("/api/analytics") && method.equals("GET")) {
             Map<String, String> parameters = query(exchange);
             sendJson(exchange, 200, analyticsView(analytics.report(user.id(), parameters.get("period"),
@@ -380,6 +401,81 @@ public final class WebServer {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("date", entry.date().toString());
         result.put("weightKg", entry.weightKg());
+        return result;
+    }
+
+    private Map<String, Object> dietPlanView(User user, boolean regenerate) throws SQLException {
+        var plan = regenerate ? dietPlans.regenerate(user.id(), LocalDate.now())
+                : dietPlans.current(user.id(), LocalDate.now());
+        var analysis = healthProfiles.analysis(user.id()).orElseThrow();
+        Map<LocalDate, List<DietPlanMeal>> mealsByDate = new LinkedHashMap<>();
+        for (DietPlanMeal meal : plan.meals()) {
+            mealsByDate.computeIfAbsent(meal.date(), ignored -> new java.util.ArrayList<>()).add(meal);
+        }
+        List<Map<String, Object>> days = new java.util.ArrayList<>();
+        for (int day = 0; day < 7; day++) {
+            LocalDate date = plan.weekStartDate().plusDays(day);
+            List<DietPlanMeal> meals = mealsByDate.getOrDefault(date, List.of());
+            NutritionSummary actual = nutrition.dailySummary(user.id(), date);
+            BigDecimal plannedCalories = meals.stream().map(DietPlanMeal::calories)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal plannedProtein = meals.stream().map(DietPlanMeal::protein)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal plannedCarbohydrates = meals.stream().map(DietPlanMeal::carbohydrates)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal plannedFat = meals.stream().map(DietPlanMeal::fat)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            Map<String, Object> dayView = new LinkedHashMap<>();
+            dayView.put("date", date.toString());
+            dayView.put("planned", nutritionAmounts(plannedCalories, plannedProtein,
+                    plannedCarbohydrates, plannedFat));
+            dayView.put("actual", nutritionAmounts(actual.calories(), actual.protein(),
+                    actual.carbohydrates(), actual.fat()));
+            dayView.put("meals", meals.stream().map(this::dietPlanMealView).toList());
+            days.add(dayView);
+        }
+        long completedMeals = plan.meals().stream().filter(DietPlanMeal::completed).count();
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("weekStartDate", plan.weekStartDate().toString());
+        result.put("weekEndDate", plan.weekStartDate().plusDays(6).toString());
+        result.put("goal", analysis.profile().weightGoal());
+        result.put("dietaryPreference", analysis.profile().dietaryPreference());
+        result.put("dailyTargets", analysis.recommendedTargets());
+        result.put("days", days);
+        result.put("completedMeals", completedMeals);
+        result.put("totalMeals", plan.meals().size());
+        return result;
+    }
+
+    private Map<String, Object> dietPlanMealView(DietPlanMeal meal) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("id", meal.id());
+        result.put("category", meal.category());
+        result.put("completed", meal.completed());
+        result.put("items", meal.items().stream().map(this::dietPlanItemView).toList());
+        result.put("nutrition", nutritionAmounts(meal.calories(), meal.protein(),
+                meal.carbohydrates(), meal.fat()));
+        return result;
+    }
+
+    private Map<String, Object> dietPlanItemView(DietPlanItem item) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("food", item.food().name());
+        result.put("quantityGrams", item.quantityGrams());
+        result.put("calories", item.calories());
+        result.put("protein", item.protein());
+        result.put("carbohydrates", item.carbohydrates());
+        result.put("fat", item.fat());
+        return result;
+    }
+
+    private Map<String, BigDecimal> nutritionAmounts(BigDecimal calories, BigDecimal protein,
+                                                     BigDecimal carbohydrates, BigDecimal fat) {
+        Map<String, BigDecimal> result = new LinkedHashMap<>();
+        result.put("calories", calories);
+        result.put("protein", protein);
+        result.put("carbohydrates", carbohydrates);
+        result.put("fat", fat);
         return result;
     }
 

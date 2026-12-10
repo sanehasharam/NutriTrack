@@ -76,6 +76,7 @@ function showApp() {
   $("#greeting").innerHTML = `Hello, ${escapeHtml(currentUser.name.split(" ")[0])} <span>✳</span>`;
   refreshDashboard();
   loadHealthProfile();
+  loadDietPlan();
   refreshAnalytics();
   loadRecommendations();
   loadFoods();
@@ -164,8 +165,10 @@ async function refreshDashboard() {
         $("#target-form").elements[field].value = report.target[field];
       }
     }
+    return true;
   } catch (error) {
     showNotice($("#meal-message"), error.message);
+    return false;
   }
 }
 
@@ -223,9 +226,102 @@ function renderHealthComparison() {
 }
 
 function updateGoalWeightField() {
-  const needsGoalWeight = $("#weight-goal").value !== "WEIGHT_MAINTENANCE";
+  const needsGoalWeight = ["WEIGHT_LOSS", "WEIGHT_GAIN"].includes($("#weight-goal").value);
   $("#goal-weight-field").classList.toggle("hidden", !needsGoalWeight);
   $("#goal-weight-field").querySelector("input").required = needsGoalWeight;
+}
+
+async function loadDietPlan(regenerate = false) {
+  try {
+    const plan = await api("/diet-plan", regenerate ? { method: "POST", body: "{}" } : {});
+    renderDietPlan(plan);
+    showNotice($("#diet-plan-message"), regenerate ? "Your weekly plan has been regenerated." : "", regenerate);
+    return true;
+  } catch (error) {
+    $("#diet-plan-summary").innerHTML = `<p class="muted">${escapeHtml(error.message)}</p>`;
+    $("#diet-plan-days").replaceChildren();
+    showNotice($("#diet-plan-message"), "");
+    return false;
+  }
+}
+
+function renderDietPlan(plan) {
+  const targets = plan.dailyTargets;
+  const completion = plan.totalMeals > 0 ? Math.round(plan.completedMeals / plan.totalMeals * 100) : 0;
+  const completionClass = `progress-${Math.round(completion / 5) * 5}`;
+  $("#diet-plan-summary").innerHTML = `
+    <div><span class="eyebrow">${escapeHtml(plan.weekStartDate)} – ${escapeHtml(plan.weekEndDate)}</span>
+      <strong>${escapeHtml(plan.goal.replaceAll("_", " ").toLowerCase())}</strong>
+      <small>${escapeHtml(plan.dietaryPreference.replaceAll("_", " ").toLowerCase())} · based on your saved profile</small></div>
+    <div class="diet-progress"><strong>${plan.completedMeals} / ${plan.totalMeals}</strong>
+      <small>meals completed · ${completion}%</small><span><i class="${completionClass}"></i></span></div>
+    <div class="diet-targets"><span>Daily targets</span>
+      <small>${fmt(targets.calories)} kcal · ${fmt(targets.protein)} g protein ·
+        ${fmt(targets.carbohydrates)} g carbs · ${fmt(targets.fat)} g fat</small></div>`;
+  const mealCategories = ["BREAKFAST", "LUNCH", "DINNER", "SNACKS"];
+  const comparison = [["Calories", "calories", "kcal"], ["Protein", "protein", "g"],
+    ["Carbs", "carbohydrates", "g"], ["Fat", "fat", "g"]];
+  $("#diet-plan-days").innerHTML = `<div class="card diet-week-table-wrap">
+    <table class="diet-week-table">
+      <thead><tr><th>DAY</th><th>BREAKFAST</th><th>LUNCH</th><th>DINNER</th><th>SNACKS</th><th>PLANNED VS ACTUAL</th></tr></thead>
+      <tbody>${plan.days.map((day) => {
+    const date = new Date(`${day.date}T12:00:00`);
+    const meals = mealCategories.map((category) => day.meals.find((meal) => meal.category === category));
+    return `<tr>
+      <th scope="row" class="diet-day-name"><strong>${date.toLocaleDateString(undefined, { weekday: "long" })}</strong>
+        <small>${date.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</small></th>
+      ${meals.map(dietPlanMealCell).join("")}
+      <td class="diet-actual-cell" data-label="Planned vs actual"><div><strong>Planned</strong>
+        ${comparison.map(([label, key, unit]) => `<span>${label}<b>${fmt(day.planned[key])} ${unit}</b></span>`).join("")}
+        </div><div><strong>Actual</strong>
+        ${comparison.map(([label, key, unit]) => `<span>${label}<b>${fmt(day.actual[key])} ${unit}</b></span>`).join("")}
+        </div></td>
+    </tr>`;
+  }).join("")}</tbody>
+    </table>
+  </div>`;
+}
+
+function dietPlanMealCell(meal) {
+  if (!meal) return '<td data-label="Meal"><span class="muted">No meal planned</span></td>';
+  return `<td data-label="${escapeHtml(mealLabel(meal.category))}"><div class="diet-table-meal ${meal.completed ? "is-complete" : ""}">
+    <strong class="diet-table-meal-title">${escapeHtml(dietPlanMealTitle(meal))}</strong>
+    <ul>${meal.items.map((item) => `<li><strong>${escapeHtml(item.food)}</strong>
+      <small>${fmt(item.quantityGrams)} g · ${fmt(item.calories)} kcal</small></li>`).join("")}</ul>
+    <p>${fmt(meal.nutrition.calories)} kcal · ${fmt(meal.nutrition.protein)} g protein</p>
+    <small>${fmt(meal.nutrition.carbohydrates)} g carbs · ${fmt(meal.nutrition.fat)} g fat</small>
+    <button type="button" class="mini-button" data-complete-meal="${meal.id}" data-completed="${meal.completed}"
+      aria-pressed="${meal.completed}">${meal.completed ? "Undo completion" : "Mark complete"}</button>
+  </div></td>`;
+}
+
+function dietPlanMealTitle(meal) {
+  const labels = {
+    "toor dal, cooked": "Dal",
+    "rice, white cooked": "Rice",
+    "rice, brown cooked": "Brown Rice",
+    "roti, whole wheat": "Roti",
+    "chickpeas, boiled": "Chole",
+    "rajma, cooked": "Rajma",
+    "chicken breast, cooked": "Chicken",
+    "egg, hard-boiled": "Egg",
+    "rohu fish, cooked": "Fish",
+    "curd, plain whole-milk": "Curd",
+    "poha, cooked": "Poha",
+    "upma, cooked": "Upma",
+    "oats, dry": "Oats",
+    "milk, whole": "Milk",
+    "soy milk, unsweetened": "Soy Milk",
+    "sambar, cooked": "Sambar",
+    "besan chilla": "Besan Chilla",
+    "dalia, cooked": "Dalia",
+    "sprouts, mixed": "Sprouts",
+    "whole wheat toast": "Toast",
+    "mixed vegetable sabzi": "Sabzi",
+    "vegetable khichdi": "Vegetable Khichdi",
+    "vegetable pulao": "Pulao"
+  };
+  return meal.items.map((item) => labels[item.food.toLowerCase()] || item.food).join(" + ");
 }
 
 async function refreshAnalytics() {
@@ -248,8 +344,10 @@ async function refreshAnalytics() {
     $("#weight-progress").innerHTML = report.weightHistory.length
       ? report.weightHistory.map((entry) => `<tr><td>${escapeHtml(entry.date)}</td><td>${fmt(entry.weightKg)} kg</td></tr>`).join("")
       : '<tr><td colspan="2">No weight entries for this period.</td></tr>';
+    return true;
   } catch (error) {
     showNotice($("#analytics-message"), error.message);
+    return false;
   }
 }
 
@@ -326,8 +424,10 @@ async function loadHistory() {
       <td>${fmt(entry.millilitres)} ml</td></tr>`).join("");
     $("#food-history-empty").classList.toggle("hidden", foodEntries.length > 0);
     $("#water-history-empty").classList.toggle("hidden", waterEntries.length > 0);
+    return true;
   } catch (error) {
     showNotice($("#history-message"), error.message);
+    return false;
   }
 }
 
@@ -415,6 +515,28 @@ $("#report-date").addEventListener("change", refreshDashboard);
 $("#report-date").addEventListener("change", refreshAnalytics);
 $("#analytics-period").addEventListener("change", refreshAnalytics);
 $("#weight-goal").addEventListener("change", updateGoalWeightField);
+$("#regenerate-diet-plan").addEventListener("click", () => loadDietPlan(true));
+$("#diet-plan-days").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-complete-meal]");
+  if (!button) return;
+  const completed = button.dataset.completed !== "true";
+  try {
+    await api(`/diet-plan/meals/${button.dataset.completeMeal}`, {
+      method: "PUT",
+      body: JSON.stringify({ completed })
+    });
+    const [planUpdated, dashboardUpdated] = await Promise.all([
+      loadDietPlan(), refreshDashboard(), loadHistory(), refreshAnalytics()
+    ]);
+    if (planUpdated && dashboardUpdated) {
+      showNotice($("#diet-plan-message"), completed
+        ? "Meal completed and added to your progress and daily plate."
+        : "Meal removed from your progress and daily plate.", true);
+    }
+  } catch (error) {
+    showNotice($("#diet-plan-message"), error.message);
+  }
+});
 $("#library-search").addEventListener("input", loadFoods);
 $("#category-filter").addEventListener("change", loadFoods);
 $("#calorie-filter").addEventListener("input", () => {
@@ -462,6 +584,7 @@ $("#meal-form").addEventListener("submit", async (event) => {
     selectedFood = null;
     showNotice($("#meal-message"), "Meal added to your day. Nice work!", true);
     refreshDashboard();
+    loadDietPlan();
     refreshAnalytics();
     loadRecommendations();
   } catch (error) {
@@ -537,6 +660,7 @@ $("#health-profile-form").addEventListener("submit", async (event) => {
     });
     renderHealthAnalysis(analysis);
     showNotice($("#health-profile-message"), "Health profile saved. Estimates updated.", true);
+    loadDietPlan();
     refreshAnalytics();
     loadRecommendations();
   } catch (error) {

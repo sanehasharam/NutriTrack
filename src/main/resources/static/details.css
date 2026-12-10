@@ -79,3 +79,54 @@
 .trend-10{height:10%}.trend-20{height:20%}.trend-30{height:30%}.trend-40{height:40%}.trend-50{height:50%}.trend-60{height:60%}.trend-70{height:70%}.trend-80{height:80%}.trend-90{height:90%}.trend-100{height:100%}
 @media(max-width:1050px){.health-grid,.analytics-grid{grid-template-columns:1fr}.analytics-card table{min-width:500px}}
 @media(max-width:720px){.health-grid,.analytics-grid,.recommendation-grid{grid-template-columns:1fr}.health-card,.analytics-card{padding:15px}.health-form{gap:9px}.health-metrics{gap:8px}.health-metrics>div{padding:10px}.recommendation-card li{align-items:flex-start;flex-direction:column}.recommendation-card li span{text-align:left}.side-nav{min-height:0}}
+.diet-plan-card{padding:17px}
+.diet-plan-summary{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px}
+.diet-plan-summary>div{display:grid;gap:5px}
+.diet-plan-summary>div:first-child strong{font:500 19px "Playfair Display",serif;color:#344b38;text-transform:capitalize}
+.diet-plan-summary small,.diet-plan-summary>div>span:last-child{color:#7d8879;font-size:10px}
+.diet-progress{text-align:right}
+.diet-progress strong{color:#345a3d;font:500 20px "Playfair Display",serif}
+.diet-progress>span{display:block;width:145px;height:5px;margin-top:5px;border-radius:8px;background:#edf0e9}
+.diet-progress i{display:block;height:100%;border-radius:8px;background:#6c956c}
+.diet-targets{grid-column:1/-1;padding-top:12px;border-top:1px solid var(--line)}
+.diet-targets>span{color:#71806e;font-size:10px;font-weight:700}
+.diet-plan-days{margin-top:13px}
+.diet-week-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+.diet-week-table{min-width:1080px;white-space:normal}
+.diet-week-table th{vertical-align:top}
+.diet-week-table th:first-child{width:105px}
+.diet-week-table td{min-width:165px;vertical-align:top;white-space:normal}
+.diet-week-table td:last-child{min-width:190px}
+.diet-day-name strong,.diet-day-name small{display:block}
+.diet-day-name strong{color:#344b38;font:500 14px "Playfair Display",serif;text-transform:none;letter-spacing:0}
+.diet-day-name small{margin-top:4px;color:#899184;font-size:9px;font-weight:400;letter-spacing:0}
+.diet-table-meal{display:grid;justify-items:start;gap:6px}
+.diet-table-meal.is-complete{padding:7px;border-radius:7px;background:#f2f7ef}
+.diet-table-meal-title{color:#344b38;font-size:11px}
+.diet-table-meal ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.diet-table-meal li{display:grid;gap:3px}
+.diet-table-meal li strong{color:#38483a;font-size:10px}
+.diet-table-meal li small,.diet-table-meal>small{color:#899184;font-size:9px}
+.diet-table-meal p{margin:3px 0 0;color:#526b50;font-size:9px;font-weight:600}
+.diet-table-meal .mini-button{font-size:8px}
+.diet-actual-cell>div{display:grid;gap:4px;margin-bottom:9px}
+.diet-actual-cell>div>strong{color:#536b52;font-size:9px}
+.diet-actual-cell span{display:flex;justify-content:space-between;gap:8px;color:#899184;font-size:9px}
+.diet-actual-cell b{color:#3f5640;font-size:9px}
+@media(max-width:720px){
+  .diet-week-table{display:block;min-width:0}
+  .diet-week-table thead{display:none}
+  .diet-week-table tbody{display:grid;gap:10px;padding:10px}
+  .diet-week-table tr{display:grid;overflow:hidden;border:1px solid var(--line);border-radius:9px}
+  .diet-week-table th[scope=row],.diet-week-table td{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;min-width:0;padding:10px 12px}
+  .diet-week-table th[scope=row]{width:auto}
+  .diet-week-table td::before,.diet-week-table th[scope=row]::before{grid-column:1;color:#74816f;font-size:9px;font-weight:700}
+  .diet-week-table td::before{content:attr(data-label)}
+  .diet-week-table th[scope=row]::before{content:"Day";grid-row:1/3}
+  .diet-day-name strong{grid-column:2;grid-row:1}
+  .diet-day-name small{grid-column:2;grid-row:2;margin-top:0}
+  .diet-table-meal,.diet-week-table td>.muted{grid-column:2}
+  .diet-actual-cell>div{grid-column:2}
+  .diet-week-table td:last-child{min-width:0}
+  .diet-plan-summary{grid-template-columns:1fr auto}
+}

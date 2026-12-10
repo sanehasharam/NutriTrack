@@ -52,11 +52,14 @@ public class HealthProfileService {
         BigDecimal calorieAdjustment = switch (profile.weightGoal()) {
             case WEIGHT_LOSS -> BigDecimal.valueOf(-500);
             case WEIGHT_GAIN -> BigDecimal.valueOf(300);
+            case MUSCLE_GAIN -> BigDecimal.valueOf(200);
             case WEIGHT_MAINTENANCE -> BigDecimal.ZERO;
         };
         BigDecimal recommendedCalories = tdee.add(calorieAdjustment).max(bmr)
                 .setScale(0, RoundingMode.HALF_UP);
-        BigDecimal protein = weight.multiply(new BigDecimal("1.6")).setScale(1, RoundingMode.HALF_UP);
+        BigDecimal proteinMultiplier = profile.weightGoal() == com.nutritrack.model.WeightGoal.MUSCLE_GAIN
+                ? new BigDecimal("2.0") : new BigDecimal("1.6");
+        BigDecimal protein = weight.multiply(proteinMultiplier).setScale(1, RoundingMode.HALF_UP);
         BigDecimal fat = weight.multiply(new BigDecimal("0.8")).setScale(1, RoundingMode.HALF_UP);
         BigDecimal carbohydrates = recommendedCalories.subtract(protein.multiply(FOUR))
                 .subtract(fat.multiply(NINE)).max(BigDecimal.ZERO).divide(FOUR, 1, RoundingMode.HALF_UP);
@@ -108,7 +111,8 @@ public class HealthProfileService {
                 || profile.goalWeightKg().compareTo(new BigDecimal("500")) > 0)) {
             throw new IllegalArgumentException("Goal weight must be greater than zero and no more than 500 kg.");
         }
-        if (profile.weightGoal() != com.nutritrack.model.WeightGoal.WEIGHT_MAINTENANCE
+        if ((profile.weightGoal() == com.nutritrack.model.WeightGoal.WEIGHT_LOSS
+                || profile.weightGoal() == com.nutritrack.model.WeightGoal.WEIGHT_GAIN)
                 && profile.goalWeightKg() == null) {
             throw new IllegalArgumentException("Enter a goal weight for weight loss or gain.");
         }

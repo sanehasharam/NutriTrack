@@ -10,7 +10,7 @@ A Java 21 food management and daily nutrition tracker with a console menu and br
 
 ## Database setup
 
-Run `database/schema.sql` with a MySQL account that can create a database and tables. This creates the tables and seeds a starter database of common foods. For an existing installation, back up the database and run migrations `001_advanced_food_database.sql` through `005_personalized_health_analytics.sql` once each, in order. Then run `database/schema.sql` to add any missing starter foods. These migrations alter existing records and add tables/columns/indexes; they do not rebuild the table or add duplicate seed foods. Configure the application using:
+Run `database/schema.sql` with a MySQL account that can create a database and tables. This creates the tables and seeds a starter database of common foods. For an existing installation, back up the database and run migrations `001_advanced_food_database.sql` through `009_diet_plan_completion_logs.sql` once each, in order. Then run `database/schema.sql` to add any missing starter foods. These migrations alter existing records and add tables/columns/indexes; they do not rebuild the table or add duplicate seed foods. Configure the application using:
 
 | Environment variable | Default |
 | --- | --- |
@@ -45,7 +45,7 @@ Passwords are stored as salted PBKDF2 hashes. JDBC statements use parameters and
 
 ## CA-4 personalized health and analytics
 
-The browser app's Health section saves an optional adult profile (18+) with height, weight, sex for the BMR equation, activity level, dietary preference, and weight goal. It displays BMI classification and estimated BMR/TDEE, plus suggested calorie and macro targets. Applying suggestions is explicit and does not overwrite existing custom targets unless selected. Estimates and food suggestions are informational, not medical advice.
+The browser app's Health section saves an optional adult profile (18+) with height, weight, sex for the BMR equation, activity level, dietary preference, and weight goal. It displays BMI classification and estimated BMR/TDEE, plus suggested calorie and macro targets. The My Diet Plan section creates a personalized Monday-to-Sunday schedule with breakfast, lunch, dinner, and snacks using active foods in the library and the saved dietary preference. Meal calories and macros are estimated from suggested portions; marking a planned meal complete logs its foods and portions to daily progress and the plate for that date, and undoing completion removes those generated log entries. Users can compare planned daily nutrition with logged intake and regenerate after profile changes. Weight-loss, weight-gain, maintenance, and muscle-gain goals are supported. Applying health suggestions to daily targets is explicit and does not overwrite custom targets unless selected. Estimates, portions, and food suggestions are informational, not medical advice.
 
 The dashboard displays calorie, carbohydrate, and fat over-target alerts, an end-of-day protein shortfall alert, water progress nudges, and a goal-achievement message. The Analytics section shows weekly or monthly calorie trends, daily macro and water totals, goal achievement percentage, and weight entries recorded when the saved profile weight changes. Food suggestions use simple nutrition thresholds and exclude broad food categories based on the saved dietary preference.
 

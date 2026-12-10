@@ -50,6 +50,20 @@ class HealthProfileServiceTest {
     }
 
     @Test
+    void muscleGainUsesHigherProteinAndAControlledCalorieSurplus() {
+        HealthProfileService service = new HealthProfileService(new HealthProfileDao(null));
+        HealthProfile profile = new HealthProfile(30, BiologicalSex.MALE, new BigDecimal("175"),
+                new BigDecimal("70"), ActivityLevel.MODERATE, DietaryPreference.VEGETARIAN,
+                WeightGoal.MUSCLE_GAIN, null);
+
+        var result = service.calculate(profile);
+
+        assertEquals(new BigDecimal("140.0"), result.recommendedTargets().protein());
+        assertEquals(new BigDecimal("200"), result.recommendedTargets().calories()
+                .subtract(result.tdeeCalories()).setScale(0, RoundingMode.HALF_UP));
+    }
+
+    @Test
     void rejectsUnsupportedAgeAndMissingWeightGoalTarget() {
         HealthProfileService service = new HealthProfileService(new HealthProfileDao(null));
         HealthProfile valid = new HealthProfile(30, BiologicalSex.FEMALE, new BigDecimal("165"),

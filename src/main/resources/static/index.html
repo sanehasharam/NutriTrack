@@ -46,6 +46,7 @@
       <nav class="side-nav">
         <a class="nav-link active" href="#overview"><span>◷</span> Overview</a>
         <a class="nav-link" href="#food-log"><span>＋</span> Meals</a>
+        <a class="nav-link" href="#diet-plan"><span>▦</span> My Diet Plan</a>
         <a class="nav-link" href="#health-profile"><span>✳</span> Health</a>
         <a class="nav-link" href="#analytics"><span>▤</span> Analytics</a>
         <a class="nav-link" href="#food-list"><span>⌕</span> Foods</a>
@@ -156,6 +157,7 @@
             <label>Weight goal<select name="weightGoal" id="weight-goal" required>
               <option value="WEIGHT_MAINTENANCE">Maintain weight</option>
               <option value="WEIGHT_LOSS">Lose weight</option><option value="WEIGHT_GAIN">Gain weight</option>
+              <option value="MUSCLE_GAIN">Build muscle</option>
             </select></label>
             <label id="goal-weight-field" class="hidden">Goal weight (kg)<input name="goalWeightKg" type="number" min="1" max="500" step="any"></label>
             <button class="button button-dark" type="submit">Save health profile <span>→</span></button>
@@ -172,6 +174,19 @@
           <p class="muted small-note">Suggestions are optional; your existing custom targets are not changed unless you apply them.</p>
         </article>
       </section>
+
+      <section class="section-heading library-heading" id="diet-plan">
+        <div><span class="eyebrow">YOUR PERSONALIZED WEEK</span><h2>My Diet Plan</h2></div>
+        <button class="button button-outline" id="regenerate-diet-plan" type="button">Regenerate plan <span>↻</span></button>
+      </section>
+      <article class="card diet-plan-card">
+        <div class="diet-plan-summary" id="diet-plan-summary">
+          <p class="muted">Save your health profile to generate a personalized weekly plan.</p>
+        </div>
+        <p class="muted small-note">Meal nutrition is estimated from your food library and portions are suggestions, not medical advice. Marking a meal complete logs its planned foods and portions to your daily plate and progress; undoing completion removes those entries.</p>
+        <p class="notice" id="diet-plan-message" role="status"></p>
+      </article>
+      <section class="diet-plan-days" id="diet-plan-days" aria-live="polite"></section>
 
       <section class="section-heading library-heading" id="analytics">
         <div><span class="eyebrow">PATTERNS OVER TIME</span><h2>Nutrition analytics</h2></div>
