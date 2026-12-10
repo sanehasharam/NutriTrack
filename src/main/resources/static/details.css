@@ -130,3 +130,150 @@
   .diet-week-table td:last-child{min-width:0}
   .diet-plan-summary{grid-template-columns:1fr auto}
 }
+
+/* Cleaner detail-card presentation */
+.target-settings {
+  margin-top: 14px;
+  border-top-color: var(--line);
+}
+
+.target-settings summary {
+  color: #65766a;
+  font-size: 11px;
+}
+
+.daily-log {
+  margin-top: 12px;
+  padding: 15px 17px;
+}
+
+.daily-entry {
+  align-items: center;
+  min-height: 36px;
+  border-top-color: #edf1eb;
+  color: #737d74;
+}
+
+.daily-entry strong {
+  color: #34483a;
+}
+
+.alert-list {
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.nutrition-alert {
+  border-radius: 10px;
+  background: #fffaf4;
+  border-color: #efdfd1;
+}
+
+.health-card,
+.analytics-card,
+.recommendation-card,
+.report-tool,
+.history-card,
+.diet-plan-card {
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(45, 72, 53, .035);
+}
+
+.health-metrics>div,
+.health-comparison {
+  border: 1px solid #edf1eb;
+  background: #fafcf8;
+}
+
+.health-metrics strong,
+.diet-progress strong {
+  letter-spacing: -.03em;
+}
+
+.analytics-card table,
+.history-card table {
+  border-radius: 8px;
+}
+
+.calorie-trend {
+  height: 110px;
+  border-bottom-color: var(--line);
+}
+
+.trend-bar {
+  background: linear-gradient(180deg, #89a989, #66856a);
+}
+
+.recommendation-card ul {
+  gap: 7px;
+}
+
+.recommendation-card li {
+  border-top-color: #edf1eb;
+}
+
+.diet-week-table-wrap {
+  border-radius: 14px;
+  border-color: var(--line);
+}
+
+.diet-table-meal.is-complete {
+  border: 1px solid #dde8da;
+  background: #f5f8f2;
+}
+
+.filter-row {
+  border-bottom: 1px solid #edf1eb;
+  background: #fdfefd;
+}
+
+.add-food-panel {
+  border-top-color: var(--line);
+  background: #fbfcfa;
+  border-radius: 0 0 14px 14px;
+}
+
+.library-card {
+  overflow: hidden;
+}
+
+.table-wrap {
+  scrollbar-width: thin;
+}
+
+th {
+  background: #fafcf9;
+  color: #929b91;
+  letter-spacing: 1.2px;
+}
+
+td {
+  border-top-color: #edf1eb;
+  color: #68736a;
+}
+
+footer {
+  margin-top: 20px;
+  color: #929b91;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+@media (max-width: 720px) {
+  .daily-log {
+    padding: 13px;
+  }
+
+  .health-card,
+  .analytics-card,
+  .recommendation-card,
+  .report-tool,
+  .history-card,
+  .diet-plan-card {
+    border-radius: 12px;
+  }
+
+  .filter-row {
+    background: transparent;
+  }
+}

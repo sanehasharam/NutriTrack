@@ -57,10 +57,30 @@ async function bootstrap() {
   }
 }
 
+function setupNavigation() {
+  const links = [...document.querySelectorAll(".nav-link")];
+  const targets = links
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+
+  const observer = new IntersectionObserver((entries) => {
+    const visible = entries
+      .filter((entry) => entry.isIntersecting)
+      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!visible) return;
+    links.forEach((link) => {
+      link.classList.toggle("active", link.getAttribute("href") === `#${visible.target.id}`);
+    });
+  }, { rootMargin: "-20% 0px -65% 0px", threshold: [0.05, 0.25, 0.5] });
+
+  targets.forEach((target) => observer.observe(target));
+}
+
 function showApp() {
   clearInterval(dashboardTimer);
   $("#auth-view").classList.add("hidden");
   $("#app-view").classList.remove("hidden");
+  setupNavigation();
   $("#health-profile-form").reset();
   $("#target-form").reset();
   latestHealthAnalysis = null;
