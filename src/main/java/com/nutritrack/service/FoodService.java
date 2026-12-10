@@ -26,6 +26,43 @@ public class FoodService {
                 String.CASE_INSENSITIVE_ORDER)).toList();
     }
 
+    public List<Food> findLowCalorie(BigDecimal maximumCalories) throws SQLException {
+        return searchFoods(null, null, null, maximumCalories, null);
+    }
+
+    public List<Food> sortByCalories(List<Food> source, boolean descending) {
+        return sorted(source, Comparator.comparing(Food::caloriesPer100g), descending);
+    }
+
+    public List<Food> sortByProtein(List<Food> source, boolean descending) {
+        return sorted(source, Comparator.comparing(Food::proteinPer100g), descending);
+    }
+
+    public List<Food> sortByCarbohydrates(List<Food> source, boolean descending) {
+        return sorted(source, Comparator.comparing(Food::carbohydratesPer100g), descending);
+    }
+
+    public List<Food> sortFoods(List<Food> source, String nutrient, boolean descending) {
+        if (source == null) {
+            return List.of();
+        }
+        return switch (nutrient == null ? "" : nutrient.trim().toLowerCase()) {
+            case "calories", "calorie" -> sortByCalories(source, descending);
+            case "protein" -> sortByProtein(source, descending);
+            case "carbohydrates", "carbs" -> sortByCarbohydrates(source, descending);
+            default -> throw new IllegalArgumentException(
+                    "Sort by calories, protein, or carbohydrates.");
+        };
+    }
+
+    private List<Food> sorted(List<Food> source, Comparator<Food> comparator, boolean descending) {
+        Comparator<Food> result = comparator.thenComparing(Food::name, String.CASE_INSENSITIVE_ORDER);
+        if (descending) {
+            result = result.reversed();
+        }
+        return source.stream().sorted(result).toList();
+    }
+
     public List<Food> search(String query) throws SQLException {
         if (query == null || query.isBlank()) {
             throw new IllegalArgumentException("Enter a food name or ID to search.");

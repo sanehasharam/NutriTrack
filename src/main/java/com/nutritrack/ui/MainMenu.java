@@ -68,7 +68,9 @@ public class MainMenu {
                 System.out.println("\nLogged in as " + user.name());
                 System.out.println("1. View foods  2. Advanced food search  3. Add food  4. Update food");
                 System.out.println("5. Delete food  6. Log consumption  7. Daily report");
-                System.out.println("8. Set nutrition targets  9. Export daily report  0. Log out");
+                System.out.println("8. Set nutrition targets  9. Export daily report");
+                System.out.println("10. Log water  11. Consumption history  12. Low-calorie foods");
+                System.out.println("13. Sort foods  0. Log out");
                 switch (readInt("Choose: ")) {
                     case 1 -> printFoods(foods.all());
                     case 2 -> searchFoods();
@@ -79,6 +81,10 @@ public class MainMenu {
                     case 7 -> showReport(user);
                     case 8 -> saveTargets(user);
                     case 9 -> exportReport(user);
+                    case 10 -> logWater(user);
+                    case 11 -> printHistory(user);
+                    case 12 -> lowCalorieFoods();
+                    case 13 -> sortFoods();
                     case 0 -> loggedIn = false;
                     default -> System.out.println("Choose one of the listed options.");
                 }
@@ -234,6 +240,9 @@ public class MainMenu {
         LocalDate date = readDate();
         NutritionSummary summary = nutrition.dailySummary(user.id(), date);
         reports.printDaily(user, date, summary, nutrition.targets(user.id()));
+        BigDecimal waterMl = nutrition.dailyWaterIntake(user.id(), date);
+        System.out.printf("WATER INTAKE: %.2f ml (%.3f L)%n",
+                waterMl, waterMl.divide(BigDecimal.valueOf(1000)));
     }
 
     private void saveTargets(User user) throws SQLException {
@@ -249,6 +258,42 @@ public class MainMenu {
         String path = read("CSV file path (for example daily-report.csv): ");
         reports.exportDaily(user, date, summary, nutrition.targets(user.id()), path);
         System.out.println("Report exported to " + path + ".");
+    }
+
+    private void logWater(User user) throws SQLException {
+        BigDecimal millilitres = readDecimal("Water consumed (ml): ");
+        nutrition.logWater(user.id(), millilitres);
+        LocalDate today = LocalDate.now();
+        BigDecimal dailyMl = nutrition.dailyWaterIntake(user.id(), today);
+        System.out.printf("Water logged. Today: %.2f ml (%.3f L).%n",
+                dailyMl, dailyMl.divide(BigDecimal.valueOf(1000)));
+    }
+
+    private void printHistory(User user) throws SQLException {
+        List<com.nutritrack.model.Consumption> history =
+                nutrition.consumptionHistory(user.id(), 50);
+        if (history.isEmpty()) {
+            System.out.println("No food consumption history.");
+            return;
+        }
+        System.out.println("\nFOOD CONSUMPTION HISTORY");
+        for (com.nutritrack.model.Consumption entry : history) {
+            System.out.printf("%s | %s | %s | %.2f g | %.2f kcal%n",
+                    entry.consumedAt().toLocalDate(), entry.mealCategory(),
+                    entry.food().name(), entry.quantityGrams(), entry.calories());
+        }
+    }
+
+    private void lowCalorieFoods() throws SQLException {
+        BigDecimal limit = readDecimal("Maximum calories per 100 g: ");
+        printFoods(foods.findLowCalorie(limit));
+    }
+
+    private void sortFoods() throws SQLException {
+        String nutrient = read("Sort by calories, protein, or carbohydrates: ").trim();
+        String order = read("Order (ascending/descending): ").trim().toLowerCase();
+        boolean descending = order.startsWith("desc");
+        printFoods(foods.sortFoods(foods.all(), nutrient, descending));
     }
 
     private void printFoods(List<Food> foods) {

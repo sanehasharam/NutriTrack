@@ -1,0 +1,5 @@
+Date,User,Food,Meal,Quantity (g),Calories,Protein (g),Carbohydrates (g),Fat (g)
+"2026-11-24","Saneha sharma","Oats","BREAKFAST",100.00,389.0000,16.9000,66.3000,6.9000
+"2026-11-24","Saneha sharma","Rice","LUNCH",100.00,130.0000,2.7000,28.2000,0.3000
+TOTAL,,,,,519.0000,19.6000,94.5000,7.2000
+TARGET,,,,,2000.00,60.00,250.00,65.00

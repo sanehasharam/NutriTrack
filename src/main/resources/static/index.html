@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6ef">
+  <title>NutriTrack — Daily nutrition</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/details.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="auth-shell" id="auth-view">
+    <section class="auth-brand">
+      <a class="brand" href="/" aria-label="NutriTrack home"><span class="brand-mark">n</span> nutri<span>track</span></a>
+      <div class="auth-copy">
+        <span class="eyebrow">A little more mindful, every day</span>
+        <h1>Good food.<br><em>Good feeling.</em></h1>
+        <p>Your simple space to keep track of the nourishment that keeps you going.</p>
+        <div class="auth-stats"><span>01 <small>Track your meals</small></span><span>02 <small>Know your nutrients</small></span><span>03 <small>Build your rhythm</small></span></div>
+      </div>
+      <span class="leaf-art" aria-hidden="true">✳</span>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-box">
+        <div class="mobile-brand"><a class="brand" href="/"><span class="brand-mark">n</span> nutri<span>track</span></a></div>
+        <span class="eyebrow" id="auth-eyebrow">WELCOME BACK</span>
+        <h2 id="auth-title">Sign in</h2>
+        <p class="muted" id="auth-description">Pick up where you left off.</p>
+        <form id="auth-form">
+          <label id="name-field" class="hidden">Your name<input name="name" autocomplete="name"></label>
+          <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+          <button class="button button-dark full" id="auth-submit" type="submit">Sign in <span>→</span></button>
+        </form>
+        <p class="auth-switch"><span id="auth-switch-text">New to NutriTrack?</span> <button class="text-button" id="auth-switch" type="button">Create an account</button></p>
+        <p class="notice" id="auth-error" role="alert"></p>
+      </div>
+    </section>
+  </main>
+
+  <div class="app-shell hidden" id="app-view">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">n</span> nutri<span>track</span></a>
+      <div class="side-label">YOUR SPACE</div>
+      <nav class="side-nav">
+        <a class="nav-link active" href="#overview"><span>◷</span> Overview</a>
+        <a class="nav-link" href="#food-log"><span>＋</span> Meals</a>
+        <a class="nav-link" href="#health-profile"><span>✳</span> Health</a>
+        <a class="nav-link" href="#analytics"><span>▤</span> Analytics</a>
+        <a class="nav-link" href="#food-list"><span>⌕</span> Foods</a>
+        <a class="nav-link" href="#report-tools"><span>↕</span> Reports</a>
+        <a class="nav-link" href="#history"><span>◷</span> History</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="profile-chip"><span class="avatar" id="user-avatar">N</span><span><b id="user-name">Your account</b><small>Your daily journey</small></span></div>
+        <button class="logout-button" id="logout-button">Sign out <span>↗</span></button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div><span class="eyebrow">YOUR DAILY NOURISHMENT</span><h1 id="greeting">Hello there <span>✳</span></h1></div>
+        <label class="date-picker">◷ <input id="report-date" type="date" aria-label="Report date"></label>
+      </header>
+
+      <section class="hero-card" id="overview">
+        <div class="hero-content">
+          <span class="eyebrow">A GOOD DAY STARTS HERE</span>
+          <h2>Small choices,<br>meaningful change.</h2>
+          <p>Every meal is a fresh opportunity to nourish yourself.</p>
+          <a class="button button-light" href="#food-log">Log a meal <span>↗</span></a>
+        </div>
+        <div class="hero-graphic" aria-hidden="true"><div class="sun"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><span class="graphic-leaf">✳</span></div>
+        <span class="hero-caption">NOURISH YOUR WAY · ONE DAY AT A TIME</span>
+      </section>
+
+      <div class="section-heading"><div><span class="eyebrow">TODAY AT A GLANCE</span><h2>Your progress</h2></div><span class="date-caption" id="date-caption"></span></div>
+      <section class="metric-grid" id="metric-grid" aria-live="polite"></section>
+      <section class="alert-list" id="nutrition-alerts" aria-live="polite" aria-label="Nutrition alerts"></section>
+      <article class="card daily-log">
+        <h2>Today's plate</h2>
+        <div id="daily-entries"></div>
+      </article>
+      <section class="section-heading"><div><span class="eyebrow">HOW YOUR MEALS ADD UP</span><h2>Meal-wise nutrition</h2></div></section>
+      <article class="card summary-table table-wrap">
+        <table><thead><tr><th>MEAL</th><th>CALORIES</th><th>PROTEIN</th><th>CARBS</th><th>FAT</th></tr></thead><tbody id="meal-totals"></tbody></table>
+      </article>
+      <p class="daily-insight" id="daily-insight" role="status"></p>
+
+      <section class="lower-grid">
+        <article class="card meal-card" id="food-log">
+          <div class="card-heading"><div><span class="eyebrow">FUEL YOUR DAY</span><h2>Log a meal</h2></div><span class="icon-bubble">＋</span></div>
+          <form id="meal-form" class="stack-form">
+            <label>Find a food<div class="input-with-icon"><span>⌕</span><input id="meal-search" placeholder="Search foods..." autocomplete="off"></div></label>
+            <div class="food-results hidden" id="food-results"></div>
+            <div class="selected-food hidden" id="selected-food"></div>
+            <label id="meal-serving-field" class="hidden">Serving size<select id="meal-serving"></select></label>
+            <div class="form-row">
+              <label>Meal<select name="meal" required><option value="BREAKFAST">Breakfast</option><option value="LUNCH">Lunch</option><option value="DINNER">Dinner</option><option value="SNACKS">Snack</option></select></label>
+              <label>Number of servings<input name="quantityGrams" type="number" min="0.01" step="any" placeholder="1" required></label>
+            </div>
+            <button class="button button-dark full" type="submit">Add to today <span>→</span></button>
+          </form>
+          <p class="notice" id="meal-message" role="status"></p>
+        </article>
+        <article class="card water-card">
+          <div class="card-heading"><div><span class="eyebrow">STAY HYDRATED</span><h2>Water check-in</h2></div><span class="icon-bubble water-icon">≈</span></div>
+          <div class="water-total"><strong id="water-total">0</strong><span>ml today</span><small id="water-litres">0.000 L</small></div>
+          <div class="water-track"><span id="water-progress"></span></div>
+          <p class="water-goal-status" id="water-goal-status">Daily water goal not set</p>
+          <p class="muted">A refreshing pause, whenever you need one.</p>
+          <form id="water-form" class="water-form"><input name="millilitres" type="number" min="1" step="any" placeholder="Add ml" required aria-label="Water in millilitres"><button class="button button-dark" type="submit">Add water <span>＋</span></button></form>
+          <p class="notice" id="water-message" role="status"></p>
+          <details class="target-settings">
+            <summary>Set daily nutrition goals</summary>
+            <form id="target-form" class="target-form">
+              <label>Calories<input name="calories" type="number" min="0" step="any" required></label>
+              <label>Protein (g)<input name="protein" type="number" min="0" step="any" required></label>
+              <label>Carbohydrates (g)<input name="carbohydrates" type="number" min="0" step="any" required></label>
+              <label>Fat (g)<input name="fat" type="number" min="0" step="any" required></label>
+              <button class="button button-dark" type="submit">Save goals <span>→</span></button>
+            </form>
+            <p class="notice" id="target-message" role="status"></p>
+          </details>
+          <details class="target-settings">
+            <summary>Set daily water goal</summary>
+            <form id="water-target-form" class="water-target-form">
+              <label>Target (ml)<input name="millilitres" type="number" min="1" step="any" required placeholder="2000"></label>
+              <button class="button button-dark" type="submit">Save water goal <span>→</span></button>
+            </form>
+            <p class="notice" id="water-target-message" role="status"></p>
+          </details>
+        </article>
+      </section>
+
+      <section class="section-heading library-heading" id="health-profile">
+        <div><span class="eyebrow">PERSONALIZED HEALTH</span><h2>Your health profile</h2></div>
+      </section>
+      <section class="health-grid">
+        <article class="card health-card">
+          <p class="muted">Optional profile details help estimate your energy needs and personalize suggestions. These estimates are not medical advice.</p>
+          <form id="health-profile-form" class="health-form">
+            <label>Age<input name="age" type="number" min="18" max="120" required></label>
+            <label>Sex for BMR estimate<select name="sex" required><option value="FEMALE">Female</option><option value="MALE">Male</option></select></label>
+            <label>Height (cm)<input name="heightCm" type="number" min="100" max="250" step="any" required></label>
+            <label>Current weight (kg)<input name="weightKg" type="number" min="1.01" max="500" step="any" required></label>
+            <label>Activity level<select name="activityLevel" required>
+              <option value="SEDENTARY">Sedentary</option><option value="LIGHT">Light</option>
+              <option value="MODERATE">Moderate</option><option value="ACTIVE">Active</option>
+            </select></label>
+            <label>Diet preference<select name="dietaryPreference" required>
+              <option value="VEGETARIAN">Vegetarian</option><option value="NON_VEGETARIAN">Non-vegetarian</option>
+              <option value="VEGAN">Vegan</option>
+            </select></label>
+            <label>Weight goal<select name="weightGoal" id="weight-goal" required>
+              <option value="WEIGHT_MAINTENANCE">Maintain weight</option>
+              <option value="WEIGHT_LOSS">Lose weight</option><option value="WEIGHT_GAIN">Gain weight</option>
+            </select></label>
+            <label id="goal-weight-field" class="hidden">Goal weight (kg)<input name="goalWeightKg" type="number" min="1" max="500" step="any"></label>
+            <button class="button button-dark" type="submit">Save health profile <span>→</span></button>
+          </form>
+          <p class="notice" id="health-profile-message" role="status"></p>
+        </article>
+        <article class="card health-card">
+          <span class="eyebrow">YOUR ESTIMATES</span>
+          <div class="health-metrics" id="health-analysis">
+            <p class="muted">Save your profile to see BMI, BMR, TDEE, and personalized target suggestions.</p>
+          </div>
+          <div class="health-comparison" id="health-comparison"></div>
+          <button class="button button-outline" id="apply-health-targets" type="button" disabled>Use suggested nutrition targets</button>
+          <p class="muted small-note">Suggestions are optional; your existing custom targets are not changed unless you apply them.</p>
+        </article>
+      </section>
+
+      <section class="section-heading library-heading" id="analytics">
+        <div><span class="eyebrow">PATTERNS OVER TIME</span><h2>Nutrition analytics</h2></div>
+        <label class="period-picker">View
+          <select id="analytics-period" aria-label="Analytics period">
+            <option value="week">This week</option><option value="month">This month</option>
+          </select>
+        </label>
+      </section>
+      <section class="analytics-grid">
+        <article class="card analytics-card">
+          <div class="analytics-summary" id="analytics-summary"></div>
+          <div class="calorie-trend" id="calorie-trend" role="img" aria-label="Daily calorie trend"></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>DATE</th><th>CALORIES</th><th>PROTEIN</th><th>CARBS</th><th>FAT</th><th>WATER</th></tr></thead>
+              <tbody id="analytics-days"></tbody></table>
+          </div>
+          <p class="notice" id="analytics-message" role="status"></p>
+        </article>
+        <article class="card analytics-card">
+          <h3>Weight progress</h3>
+          <div class="table-wrap">
+            <table><thead><tr><th>DATE</th><th>WEIGHT</th></tr></thead><tbody id="weight-progress"></tbody></table>
+          </div>
+          <p class="muted small-note">Weight history is recorded when your saved profile weight changes.</p>
+        </article>
+      </section>
+      <section class="section-heading"><div><span class="eyebrow">BASED ON YOUR GOALS</span><h2>Food suggestions</h2></div></section>
+      <section class="recommendation-grid" id="recommendations">
+        <article class="card recommendation-card"><p class="muted">Complete your health profile and set nutrition goals to receive suggestions.</p></article>
+      </section>
+
+      <section class="section-heading library-heading" id="report-tools"><div><span class="eyebrow">YOUR DATA, YOUR WAY</span><h2>Daily reports</h2></div></section>
+      <section class="report-tools">
+        <article class="card report-tool">
+          <span class="eyebrow">TAKE IT WITH YOU</span><h3>Export a daily report</h3>
+          <p class="muted">Download your selected day as a NutriTrack CSV.</p>
+          <button class="button button-dark" id="export-report">Download CSV <span>↓</span></button>
+          <p class="notice" id="export-message" role="status"></p>
+        </article>
+        <article class="card report-tool">
+          <span class="eyebrow">BRING YOUR DATA IN</span><h3>Import a report</h3>
+          <p class="muted">Import a NutriTrack report CSV. Identical files are only imported once.</p>
+          <form id="import-report-form" class="import-form">
+            <input name="file" type="file" accept=".csv,text/csv" required aria-label="Choose a NutriTrack report CSV">
+            <button class="button button-dark" type="submit">Import CSV <span>↑</span></button>
+          </form>
+          <p class="notice" id="import-message" role="status"></p>
+        </article>
+      </section>
+
+      <section class="section-heading library-heading" id="history"><div><span class="eyebrow">YOUR TRACKING JOURNEY</span><h2>History</h2></div><button class="button button-outline" id="refresh-history">Refresh history</button></section>
+      <section class="history-grid">
+        <article class="card history-card">
+          <h3>Food consumption</h3>
+          <div class="table-wrap"><table><thead><tr><th>DATE</th><th>FOOD</th><th>MEAL</th><th>QUANTITY</th><th>CALORIES</th></tr></thead><tbody id="food-history"></tbody></table></div>
+          <p class="empty-state hidden" id="food-history-empty">No food history yet.</p>
+        </article>
+        <article class="card history-card">
+          <h3>Water intake</h3>
+          <div class="table-wrap"><table><thead><tr><th>DATE &amp; TIME</th><th>AMOUNT</th></tr></thead><tbody id="water-history"></tbody></table></div>
+          <p class="empty-state hidden" id="water-history-empty">No water history yet.</p>
+        </article>
+      </section>
+      <p class="notice" id="history-message" role="status"></p>
+
+      <section class="section-heading library-heading" id="food-list"><div><span class="eyebrow">GOOD THINGS, LOOKING UP</span><h2>Food library</h2></div><button class="button button-outline" id="add-food-toggle">＋ Add a food</button></section>
+      <article class="card library-card">
+        <div class="filter-row">
+          <div class="input-with-icon search-box"><span>⌕</span><input id="library-search" placeholder="Search food name or ID"></div>
+          <select id="category-filter" aria-label="Filter by category"><option value="">All categories</option></select>
+          <input id="protein-filter" type="number" min="0" placeholder="Min protein / 100g" aria-label="Minimum protein per 100 grams">
+          <input id="calorie-filter" type="number" min="0" placeholder="Max kcal / 100g" aria-label="Maximum calories per 100 grams">
+          <select id="serving-filter" aria-label="Filter foods with serving size"><option value="">Any serving size</option><option value="ONE_CUP">Cup available</option><option value="ONE_PIECE">Piece available</option><option value="ONE_SERVING">Serving available</option></select>
+          <select id="sort-filter" aria-label="Sort foods"><option value="">Sort by name</option><option value="calories">Calories</option><option value="protein">Protein</option><option value="carbohydrates">Carbohydrates</option></select>
+          <select id="sort-order" aria-label="Sort order"><option value="asc">Ascending</option><option value="desc">Descending</option></select>
+          <button type="button" class="button button-outline low-calorie-button" id="low-calorie-filter">Up to 100 kcal</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>FOOD</th><th>CATEGORY</th><th>CALORIES</th><th>PROTEIN</th><th>CARBS</th><th>FAT</th><th>ACTIONS</th></tr></thead><tbody id="food-table"></tbody></table></div>
+        <p class="empty-state hidden" id="food-empty">No foods match. Try another search.</p>
+        <div class="add-food-panel hidden" id="add-food-panel">
+          <h3 id="food-form-title">Add a food to your library</h3>
+          <form id="add-food-form" class="add-food-form">
+            <label>Food name<input name="name" required></label>
+            <label>Category<select name="category" required id="new-food-category"></select></label>
+            <label>Calories / 100g<input name="caloriesPer100g" type="number" min="0" step="any" required></label>
+            <label>Protein / 100g<input name="proteinPer100g" type="number" min="0" step="any" required></label>
+            <label>Carbs / 100g<input name="carbohydratesPer100g" type="number" min="0" step="any" required></label>
+            <label>Fat / 100g<input name="fatPer100g" type="number" min="0" step="any" required></label>
+            <label>Cup weight (g)<input name="cupGrams" type="number" min="0.01" step="any"></label>
+            <label>Piece weight (g)<input name="pieceGrams" type="number" min="0.01" step="any"></label>
+            <label>Serving weight (g)<input name="servingGrams" type="number" min="0.01" step="any"></label>
+            <button class="button button-dark" type="submit">Save food <span>→</span></button>
+            <button class="button button-outline hidden" id="cancel-food-edit" type="button">Cancel edit</button>
+          </form>
+          <p class="notice" id="add-food-message" role="status"></p>
+        </div>
+      </article>
+      <footer>Made for your everyday <span>✳</span> <span class="footer-note">Nutrition values are estimates and can vary by brand and preparation.</span></footer>
+    </main>
+  </div>
+</body>
+</html>

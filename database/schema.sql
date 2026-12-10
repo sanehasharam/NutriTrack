@@ -8,6 +8,28 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS health_profiles (
+    user_id BIGINT PRIMARY KEY,
+    age SMALLINT NOT NULL,
+    sex VARCHAR(10) NOT NULL,
+    height_cm DECIMAL(6, 2) NOT NULL,
+    weight_kg DECIMAL(6, 2) NOT NULL,
+    activity_level VARCHAR(20) NOT NULL,
+    dietary_preference VARCHAR(20) NOT NULL,
+    weight_goal VARCHAR(30) NOT NULL,
+    goal_weight_kg DECIMAL(6, 2),
+    CONSTRAINT fk_health_profiles_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS weight_history (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    weight_kg DECIMAL(6, 2) NOT NULL,
+    recorded_at DATETIME NOT NULL,
+    CONSTRAINT fk_weight_history_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_weight_history_user_date (user_id, recorded_at)
+);
+
 CREATE TABLE IF NOT EXISTS foods (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(120) NOT NULL,
@@ -86,6 +108,32 @@ CREATE TABLE IF NOT EXISTS daily_targets (
     CONSTRAINT fk_targets_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS daily_water_targets (
+    user_id BIGINT PRIMARY KEY,
+    target_ml DECIMAL(10, 2) NOT NULL,
+    CONSTRAINT fk_water_targets_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS water_intake (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    intake_ml DECIMAL(10, 2) NOT NULL,
+    consumed_at DATETIME NOT NULL,
+    CONSTRAINT fk_water_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_water_user_date (user_id, consumed_at)
+);
+
+CREATE TABLE IF NOT EXISTS report_imports (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    content_hash CHAR(64) NOT NULL,
+    source_name VARCHAR(255) NOT NULL,
+    records_imported INT NOT NULL,
+    imported_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_report_imports_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE KEY uq_report_import_user_hash (user_id, content_hash)
+);
+
 CREATE TABLE IF NOT EXISTS consumption_logs (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
@@ -93,7 +141,10 @@ CREATE TABLE IF NOT EXISTS consumption_logs (
     meal_category ENUM('BREAKFAST', 'LUNCH', 'DINNER', 'SNACKS') NOT NULL,
     quantity_grams DECIMAL(10, 2) NOT NULL,
     consumed_at DATETIME NOT NULL,
+    report_import_id BIGINT,
     CONSTRAINT fk_logs_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_logs_food FOREIGN KEY (food_id) REFERENCES foods(id),
-    INDEX idx_logs_user_date (user_id, consumed_at)
+    CONSTRAINT fk_logs_report_import FOREIGN KEY (report_import_id) REFERENCES report_imports(id),
+    INDEX idx_logs_user_date (user_id, consumed_at),
+    INDEX idx_logs_report_import (report_import_id)
 );

@@ -42,6 +42,22 @@ class FoodServiceTest {
                 new BigDecimal("-1"), null, null));
     }
 
+    @Test
+    void sortsFoodsByCaloriesProteinAndCarbohydrates() {
+        FoodService service = new FoodService(new RecordingFoodDao());
+        Food low = new Food(1, "Low", "Vegetables", new BigDecimal("20"),
+                new BigDecimal("1"), new BigDecimal("4"), new BigDecimal("1"));
+        Food high = new Food(2, "High", "Protein", new BigDecimal("200"),
+                new BigDecimal("30"), new BigDecimal("40"), new BigDecimal("5"));
+
+        assertEquals(List.of(high, low),
+                service.sortFoods(List.of(low, high), "calories", true));
+        assertEquals(List.of(high, low),
+                service.sortFoods(List.of(low, high), "protein", true));
+        assertEquals(List.of(high, low),
+                service.sortFoods(List.of(low, high), "carbohydrates", true));
+    }
+
     private static class RecordingFoodDao extends FoodDao {
         private String name;
         private String category;

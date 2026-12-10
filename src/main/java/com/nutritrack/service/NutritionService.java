@@ -6,6 +6,7 @@ import com.nutritrack.model.Consumption;
 import com.nutritrack.model.MealCategory;
 import com.nutritrack.model.NutritionSummary;
 import com.nutritrack.model.NutritionTarget;
+import com.nutritrack.model.WaterIntake;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -43,6 +44,38 @@ public class NutritionService {
             throw new IllegalArgumentException("All nutrition targets must be zero or greater.");
         }
         targets.save(userId, target);
+    }
+
+    public void logWater(long userId, BigDecimal millilitres) throws SQLException {
+        if (millilitres == null || millilitres.signum() <= 0) {
+            throw new IllegalArgumentException("Water quantity must be greater than zero.");
+        }
+        consumptions.logWater(userId, millilitres);
+    }
+
+    public BigDecimal dailyWaterIntake(long userId, LocalDate date) throws SQLException {
+        return consumptions.findDailyWater(userId, date);
+    }
+
+    public void saveWaterTarget(long userId, BigDecimal millilitres) throws SQLException {
+        if (millilitres == null || millilitres.signum() <= 0) {
+            throw new IllegalArgumentException("Daily water target must be greater than zero.");
+        }
+        targets.saveWaterTarget(userId, millilitres);
+    }
+
+    public BigDecimal waterTarget(long userId) throws SQLException {
+        return targets.findWaterTarget(userId).orElse(null);
+    }
+
+    public List<WaterIntake> waterHistory(long userId, int limit) throws SQLException {
+        int safeLimit = Math.max(1, Math.min(limit, 500));
+        return consumptions.findWaterHistoryByUser(userId, safeLimit);
+    }
+
+    public List<Consumption> consumptionHistory(long userId, int limit) throws SQLException {
+        int safeLimit = limit > 0 ? limit : 100;
+        return consumptions.findHistoryByUser(userId, safeLimit);
     }
 
     public NutritionTarget targets(long userId) throws SQLException {
