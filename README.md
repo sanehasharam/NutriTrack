@@ -57,5 +57,4 @@ The dashboard displays calorie, carbohydrate, and fat over-target alerts, an end
 - `mvn test` verifies the 150g rice example calculation.
 - For a database-backed walkthrough, create an account, add a food with per-100g nutrition, log a quantity, inspect the daily report, set targets, and export the report.
 - The logged-in menu includes water intake, consumption history, custom low-calorie filtering, and sorting by calories, protein, or carbohydrates.
-
-helloo world
+<!-- ##evaluation -->
